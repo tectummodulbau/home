@@ -31,6 +31,11 @@ interface Env {
 
 interface Lead {
   flaeche_vorhanden?: string;
+  flaeche_ort?: string;
+  flaeche_umgebung?: string;
+  flaeche_groesse?: string;
+  flaeche_baurecht?: string;
+  flaeche_suchstand?: string;
   abnehmer_typ?: string;
   vorhaben?: string;
   einheitenanzahl?: string;
@@ -44,6 +49,11 @@ interface Lead {
 
 const ALLOWED_KEYS: (keyof Lead)[] = [
   'flaeche_vorhanden',
+  'flaeche_ort',
+  'flaeche_umgebung',
+  'flaeche_groesse',
+  'flaeche_baurecht',
+  'flaeche_suchstand',
   'abnehmer_typ',
   'vorhaben',
   'einheitenanzahl',
@@ -90,6 +100,11 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 
 interface LeadRow {
   flaeche_vorhanden?: string;
+  flaeche_ort?: string;
+  flaeche_umgebung?: string;
+  flaeche_groesse?: string;
+  flaeche_baurecht?: string;
+  flaeche_suchstand?: string;
   abnehmer_typ?: string;
   vorhaben?: string;
   einheitenanzahl?: string;
@@ -190,9 +205,15 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const vollname = sanitize(lead.vollname);
   const firma = lead.firma ? sanitize(lead.firma) : undefined;
   const email = sanitize(lead.email);
+  const flaecheOrt = lead.flaeche_ort ? sanitize(lead.flaeche_ort) : undefined;
 
   const rows: [string, string | undefined][] = [
     ['Fläche vorhanden', lead.flaeche_vorhanden],
+    ['Standort der Fläche', flaecheOrt],
+    ['Umgebung', lead.flaeche_umgebung],
+    ['Größe der Fläche', lead.flaeche_groesse],
+    ['Stand Baurecht', lead.flaeche_baurecht],
+    ['Stand Flächensuche', lead.flaeche_suchstand],
     ['Rolle', lead.abnehmer_typ],
     ['Vorhaben', lead.vorhaben],
     ['Anzahl Einheiten', lead.einheitenanzahl],
@@ -212,6 +233,11 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
   await saveToSupabase(env, {
     flaeche_vorhanden: lead.flaeche_vorhanden,
+    flaeche_ort: flaecheOrt,
+    flaeche_umgebung: lead.flaeche_umgebung,
+    flaeche_groesse: lead.flaeche_groesse,
+    flaeche_baurecht: lead.flaeche_baurecht,
+    flaeche_suchstand: lead.flaeche_suchstand,
     abnehmer_typ: lead.abnehmer_typ,
     vorhaben: lead.vorhaben,
     einheitenanzahl: lead.einheitenanzahl,

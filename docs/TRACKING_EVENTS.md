@@ -96,6 +96,11 @@ den Meta-Berichten wertlos.
 | `form_abandon` | `visibilitychange`→hidden bzw. `pagehide` bei begonnenem, nicht abgesendetem Formular, 1× | `step_number` (höchster erreichter Schritt) |
 | `generate_lead` | Endpunkt bestätigt: HTTP 200 **und** `ok: true` **und** Honeypot leer | `rolle`, `einheiten_range`, `erwerbsmodell`, `flaeche_vorhanden` |
 
+> **Schritt 1 (Fläche):** „Nein" blockiert nicht mehr. Nach der Ja/Nein-Auswahl folgen
+> Standort (`flaeche_ort`), Umgebung, bei „Ja" Größe und Baurecht, bei „Nein" der Stand der
+> Flächensuche. Diese Angaben gehen nur an `/api/lead` (Supabase und E-Mail), **nie** als
+> Event-Parameter. Die Feldnamen erscheinen lediglich bei `form_validation_error`.
+
 **Niemals als Parameter übertragen:** Name, E-Mail, Telefon, Firma. Nur die
 Auswahlwerte aus Radio und Dropdowns. Bei `form_validation_error` wird
 ausschließlich der **Feldname** gemeldet, nie ein eingegebener Wert; die

@@ -25,6 +25,11 @@ export interface LeadRecord {
   id: string;
   created_at: string;
   flaeche_vorhanden: string | null;
+  flaeche_ort: string | null;
+  flaeche_umgebung: string | null;
+  flaeche_groesse: string | null;
+  flaeche_baurecht: string | null;
+  flaeche_suchstand: string | null;
   vollname: string | null;
   firma: string | null;
   email: string | null;
