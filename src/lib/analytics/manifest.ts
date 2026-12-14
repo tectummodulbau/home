@@ -285,7 +285,7 @@ export const TRACKED_EVENTS: TrackedEvent[] = [
     name: 'form_validation_error',
     group: 'formular',
     trigger:
-      'Das Formular zeigt einen Feldfehler an. Praktisch nur in Schritt 4, weil „Weiter" vorher deaktiviert ist.',
+      'Das Formular zeigt einen Feldfehler an. Praktisch nur in Schritt 5, weil „Weiter" vorher deaktiviert ist.',
     params: ['step_number', 'feldname'],
     source: 'src/components/LeadForm.astro',
     oncePerSession: false,

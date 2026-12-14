@@ -90,16 +90,27 @@ den Meta-Berichten wertlos.
 | Event | Auslöser | Parameter |
 |---|---|---|
 | `form_start` | Schritt 1 wird erstmals sichtbar (IntersectionObserver, 30 %), 1×/Sitzung | – |
-| `form_step_view` | Anzeige eines Schritts, auch beim Zurückspringen | `step_number`, `step_name` (`flaeche`, `rolle`, `vorhaben`, `kontakt`) |
-| `form_step_complete` | „Weiter" bzw. Absenden | Schritt 1: `flaeche_vorhanden` (`ja`/`nein`) · Schritt 2: `rolle` · Schritt 3: `vorhaben`, `einheiten_range`, `erwerbsmodell` · Schritt 4: nur `step_number` |
+| `form_step_view` | Anzeige eines Schritts, auch beim Zurückspringen | `step_number`, `step_name` (`flaeche`, `standort`, `rolle`, `vorhaben`, `kontakt`) |
+| `form_step_complete` | „Weiter" bzw. Absenden | Schritt 1: `flaeche_vorhanden` (`ja`/`nein`) · Schritt 2 (Standort): nur `step_number` · Schritt 3: `rolle` · Schritt 4: `vorhaben`, `einheiten_range`, `erwerbsmodell` · Schritt 5: nur `step_number` |
 | `form_validation_error` | Formular zeigt einen Feldfehler an | `step_number`, `feldname` |
 | `form_abandon` | `visibilitychange`→hidden bzw. `pagehide` bei begonnenem, nicht abgesendetem Formular, 1× | `step_number` (höchster erreichter Schritt) |
 | `generate_lead` | Endpunkt bestätigt: HTTP 200 **und** `ok: true` **und** Honeypot leer | `rolle`, `einheiten_range`, `erwerbsmodell`, `flaeche_vorhanden` |
 
-> **Schritt 1 (Fläche):** „Nein" blockiert nicht mehr. Nach der Ja/Nein-Auswahl folgen
-> Standort (`flaeche_ort`), Umgebung, bei „Ja" Größe und Baurecht, bei „Nein" der Stand der
+> **Schritte 1 und 2 (Fläche):** „Nein" bei „Haben Sie bereits eine Fläche?" blockiert
+> nicht. Schritt 2 (`standort`) fragt für Ja und Nein Standort (`flaeche_ort`) und
+> Umgebung ab, bei „Ja" zusätzlich Größe und Baurecht, bei „Nein" den Stand der
 > Flächensuche. Diese Angaben gehen nur an `/api/lead` (Supabase und E-Mail), **nie** als
 > Event-Parameter. Die Feldnamen erscheinen lediglich bei `form_validation_error`.
+> Seit der Aufteilung auf fünf Schritte sind `step_number` 2 bis 5 nicht mehr mit den
+> alten Auswertungen (vier Schritte) vergleichbar: alt 2 = Rolle, neu 3 = Rolle usw.
+
+> **Postleitzahl und Ort:** Das Feld `flaeche_ort` schlägt Einträge aus
+> `public/data/plz-de.txt` vor (alle 8.159 deutschen Postleitzahlen mit ihren Orten, Quelle
+> OpenPLZ API, Nennung im Impressum). Die Datei liegt auf der eigenen Domain und wird beim
+> ersten Fokus ins Feld geladen, es gibt keinen Drittanbieter-Aufruf. Freie Eingabe bleibt
+> möglich (z. B. eine Region). Neu erzeugen: `node scripts/plz-daten-erzeugen.mjs`. Das
+> Skript lädt die Daten von https://openplzapi.org und schreibt die Datei neu. Die
+> Lizenzbedingungen der Daten sind nicht abschließend geprüft, siehe Hinweis im PR.
 
 **Niemals als Parameter übertragen:** Name, E-Mail, Telefon, Firma. Nur die
 Auswahlwerte aus Radio und Dropdowns. Bei `form_validation_error` wird
@@ -108,10 +119,10 @@ zulässigen Namen stehen in der Konstante `FIELD_LABELS` — was dort nicht steh
 wird nicht gemeldet.
 
 > **Zu `form_validation_error`:** Der „Weiter"-Button ist `disabled`, solange
-> ein Schritt ungültig ist. Für die Schritte 1–3 kann deshalb gar kein
+> ein Schritt ungültig ist. Für die Schritte 1–4 kann deshalb gar kein
 > Fehlerklick entstehen — der `markErrors()`-Zweig im Klick-Handler ist im
 > bestehenden Formular unerreichbar. In der Praxis feuert das Event nur in
-> Schritt 4 über den Absende-Button. Der Hook liegt trotzdem an beiden Stellen,
+> Schritt 5 über den Absende-Button. Der Hook liegt trotzdem an beiden Stellen,
 > damit er greift, falls die Button-Logik geändert wird.
 
 > **Zu `generate_lead`:** `functions/api/lead.ts` beantwortet auch einen

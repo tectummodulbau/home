@@ -460,7 +460,7 @@ ableiten.
 
 > **Anfrageformular**
 >
-> Über unser vierstufiges Anfrageformular können Interessenten Kontakt zu uns
+> Über unser fünfstufiges Anfrageformular können Interessenten Kontakt zu uns
 > aufnehmen.
 >
 > **Welche Felder erhoben werden**
@@ -468,14 +468,18 @@ ableiten.
 > | Schritt | Feld | Pflicht |
 > |---|---|---|
 > | 1 | Ist eine Fläche oder ein Grundstück vorhanden? | ja |
-> | 2 | Ihre Rolle als Abnehmer | ja |
-> | 3 | Geplantes Vorhaben | ja |
-> | 3 | Geplante Anzahl an Einheiten | ja |
-> | 3 | Gewünschtes Erwerbsmodell (Kauf oder Leasing) | ja |
-> | 4 | Vollständiger Name | ja |
-> | 4 | Unternehmen oder Organisation | freiwillig |
-> | 4 | E-Mail-Adresse | ja |
-> | 4 | Telefonnummer | ja |
+> | 2 | Standort der Fläche (Postleitzahl, Ort oder Region) | ja |
+> | 2 | Umgebung der Fläche | ja |
+> | 2 | Größe der Fläche und Stand beim Baurecht (nur bei vorhandener Fläche) | ja |
+> | 2 | Stand der Flächensuche (nur ohne vorhandene Fläche) | ja |
+> | 3 | Ihre Rolle als Abnehmer | ja |
+> | 4 | Geplantes Vorhaben | ja |
+> | 4 | Geplante Anzahl an Einheiten | ja |
+> | 4 | Gewünschtes Erwerbsmodell (Kauf oder Leasing) | ja |
+> | 5 | Vollständiger Name | ja |
+> | 5 | Unternehmen oder Organisation | freiwillig |
+> | 5 | E-Mail-Adresse | ja |
+> | 5 | Telefonnummer | ja |
 >
 > Das Formular enthält zusätzlich ein für Sie unsichtbares Feld zur
 > Spam-Abwehr, das von Menschen nicht ausgefüllt wird.

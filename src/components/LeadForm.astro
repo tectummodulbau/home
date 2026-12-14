@@ -1,5 +1,5 @@
 ---
-// 4-Schritte-Anfrage auf EINER Seite — ersetzt den alten Multi-Page-Flow
+// 5-Schritte-Anfrage auf EINER Seite — ersetzt den alten Multi-Page-Flow
 // (Home → /kunde/ → /zielsetzung/ → /angaben/). Felder und Optionen
 // entsprechen 1:1 dem Original-Formular.
 import { Image } from 'astro:assets';
@@ -86,12 +86,13 @@ const suchstandOptionen = [
       <div class="lf__progress" aria-hidden="true">
         <div class="lf__progress-bar" id="lf-progress-bar"></div>
       </div>
-      <p class="lf__step-label"><span id="lf-step-label">Schritt 1 von 4</span></p>
+      <p class="lf__step-label"><span id="lf-step-label">Schritt 1 von 5</span></p>
+      <p class="lf__required-note"><span class="req" aria-hidden="true">*</span> Pflichtangabe</p>
 
       <!-- Schritt 1: Fläche -->
       <fieldset class="lf__step is-active" data-step="1">
-        <legend>Haben Sie bereits eine Fläche?</legend>
-        <p class="lf__step-hint">Sie können auch ohne Fläche anfragen. Wir möchten nur wissen, wo Ihr Projekt entstehen soll.</p>
+        <legend>Haben Sie bereits eine Fläche? <span class="req" aria-hidden="true">*</span></legend>
+        <p class="lf__step-hint">Sie können auch ohne Fläche anfragen. Die Angabe hilft uns nur bei der Einordnung.</p>
 
         <div class="lf__options" role="radiogroup" aria-label="Fläche oder Grundstück vorhanden?">
           <label class="lf__option">
@@ -111,65 +112,72 @@ const suchstandOptionen = [
         </div>
 
         <p class="field-error lf__step-error" hidden data-error-for="1">Bitte treffen Sie eine Auswahl.</p>
+      </fieldset>
 
-        <!-- Details zur Fläche: erscheinen nach der Auswahl. Felder in
-             ausgeblendeten Gruppen sind disabled und gehen nicht mit ab. -->
-        <div class="lf__details" id="lf-flaeche-details" hidden>
-          <div class="field">
-            <label for="lf-ort" id="lf-ort-label">Wo liegt die Fläche?</label>
-            <input type="text" id="lf-ort" name="flaeche_ort" placeholder="PLZ und Ort" autocomplete="off" maxlength="120" pattern=".*\S.*" disabled required />
-            <span class="field-error">Bitte nennen Sie den Standort der Fläche.</span>
+      <!-- Schritt 2: Angaben zur Fläche (für Ja und Nein, die Fragen passen sich an) -->
+      <fieldset class="lf__step" data-step="2">
+        <legend id="lf-flaeche-legend">Wo steht Ihre Fläche?</legend>
+        <p class="lf__step-hint" id="lf-flaeche-hint">Damit wir den Standort und die Rahmenbedingungen von Anfang an einordnen können.</p>
+
+        <div class="field">
+          <label for="lf-ort"><span id="lf-ort-label">Wo liegt die Fläche?</span> <span class="req" aria-hidden="true">*</span></label>
+          <span class="field-purpose" id="lf-ort-zweck">Damit wir Lieferung, Aufstellung und Rahmenbedingungen vor Ort einplanen können.</span>
+          <div class="lf-ac">
+            <input type="text" id="lf-ort" name="flaeche_ort" aria-describedby="lf-ort-zweck lf-ort-hinweis" placeholder="PLZ oder Ort eintippen" autocomplete="off" maxlength="120" pattern=".*\S.*" required />
+            <ul class="lf-ac__list" id="lf-ort-liste" role="listbox" aria-label="Vorschläge für Postleitzahl und Ort" hidden></ul>
           </div>
+          <span class="field-hint" id="lf-ort-hinweis">Tippen Sie Postleitzahl oder Ort ein und wählen Sie einen Vorschlag aus.</span>
+          <span class="field-error">Bitte nennen Sie den Standort der Fläche.</span>
+        </div>
 
+        <div class="field">
+          <label for="lf-umgebung"><span id="lf-umgebung-label">In welcher Umgebung liegt die Fläche?</span> <span class="req" aria-hidden="true">*</span></label>
+          <select id="lf-umgebung" name="flaeche_umgebung" required>
+            <option value="">– Bitte wählen –</option>
+            {umgebungOptionen.map((o) => <option value={o}>{o}</option>)}
+          </select>
+          <span class="field-error">Bitte wählen Sie die Umgebung aus.</span>
+        </div>
+
+        <div data-flaeche-if="ja" hidden>
           <div class="field">
-            <label for="lf-umgebung">In welcher Umgebung liegt oder läge die Fläche?</label>
-            <select id="lf-umgebung" name="flaeche_umgebung" disabled required>
+            <label for="lf-groesse">Wie groß ist die Fläche ungefähr? <span class="req" aria-hidden="true">*</span></label>
+            <select id="lf-groesse" name="flaeche_groesse" disabled required>
               <option value="">– Bitte wählen –</option>
-              {umgebungOptionen.map((o) => <option value={o}>{o}</option>)}
+              {groesseOptionen.map((o) => <option value={o}>{o}</option>)}
             </select>
-            <span class="field-error">Bitte wählen Sie die Umgebung aus.</span>
+            <span class="field-error">Bitte wählen Sie eine Größe aus.</span>
           </div>
 
-          <div data-flaeche-if="ja" hidden>
-            <div class="field">
-              <label for="lf-groesse">Wie groß ist die Fläche ungefähr?</label>
-              <select id="lf-groesse" name="flaeche_groesse" disabled required>
-                <option value="">– Bitte wählen –</option>
-                {groesseOptionen.map((o) => <option value={o}>{o}</option>)}
-              </select>
-              <span class="field-error">Bitte wählen Sie eine Größe aus.</span>
-            </div>
-
-            <div class="field">
-              <label for="lf-baurecht">Wie ist der Stand beim Baurecht?</label>
-              <select id="lf-baurecht" name="flaeche_baurecht" disabled required>
-                <option value="">– Bitte wählen –</option>
-                {baurechtOptionen.map((o) => <option value={o}>{o}</option>)}
-              </select>
-              <span class="field-error">Bitte wählen Sie den Stand aus.</span>
-            </div>
+          <div class="field">
+            <label for="lf-baurecht">Wie ist der Stand beim Baurecht? <span class="req" aria-hidden="true">*</span></label>
+            <select id="lf-baurecht" name="flaeche_baurecht" disabled required>
+              <option value="">– Bitte wählen –</option>
+              {baurechtOptionen.map((o) => <option value={o}>{o}</option>)}
+            </select>
+            <span class="field-error">Bitte wählen Sie den Stand aus.</span>
           </div>
+        </div>
 
-          <div data-flaeche-if="nein" hidden>
-            <div class="field">
-              <label for="lf-suchstand">Wie weit sind Sie bei der Flächensuche?</label>
-              <select id="lf-suchstand" name="flaeche_suchstand" disabled required>
-                <option value="">– Bitte wählen –</option>
-                {suchstandOptionen.map((o) => <option value={o}>{o}</option>)}
-              </select>
-              <span class="field-error">Bitte wählen Sie den Stand aus.</span>
-            </div>
+        <div data-flaeche-if="nein" hidden>
+          <div class="field">
+            <label for="lf-suchstand">Wie weit sind Sie bei der Flächensuche? <span class="req" aria-hidden="true">*</span></label>
+            <select id="lf-suchstand" name="flaeche_suchstand" disabled required>
+              <option value="">– Bitte wählen –</option>
+              {suchstandOptionen.map((o) => <option value={o}>{o}</option>)}
+            </select>
+            <span class="field-error">Bitte wählen Sie den Stand aus.</span>
           </div>
         </div>
       </fieldset>
 
-      <!-- Schritt 2: Rolle -->
-      <fieldset class="lf__step" data-step="2">
+      <!-- Schritt 3: Rolle -->
+      <fieldset class="lf__step" data-step="3">
         <legend>Als was nehmen Sie die Einheiten ab?</legend>
         <p class="lf__step-hint">Damit wir Ihre Anfrage richtig einordnen und vorbereiten können.</p>
 
         <div class="field">
-          <label for="lf-abnehmer">Ihre Rolle</label>
+          <label for="lf-abnehmer">Ihre Rolle <span class="req" aria-hidden="true">*</span></label>
           <select id="lf-abnehmer" name="abnehmer_typ" required>
             <option value="">– Bitte wählen –</option>
             {abnehmerTypen.map((o) => <option value={o}>{o}</option>)}
@@ -178,13 +186,13 @@ const suchstandOptionen = [
         </div>
       </fieldset>
 
-      <!-- Schritt 3: Vorhaben -->
-      <fieldset class="lf__step" data-step="3">
+      <!-- Schritt 4: Vorhaben -->
+      <fieldset class="lf__step" data-step="4">
         <legend>Ihr Vorhaben</legend>
         <p class="lf__step-hint">Drei kurze Angaben — damit wir bestens vorbereitet ins Gespräch gehen.</p>
 
         <div class="field">
-          <label for="lf-vorhaben">Was planen Sie konkret?</label>
+          <label for="lf-vorhaben">Was planen Sie konkret? <span class="req" aria-hidden="true">*</span></label>
           <select id="lf-vorhaben" name="vorhaben" required>
             <option value="">– Bitte wählen –</option>
             {vorhabenOptionen.map((o) => <option value={o}>{o}</option>)}
@@ -193,7 +201,7 @@ const suchstandOptionen = [
         </div>
 
         <div class="field">
-          <label for="lf-einheiten">Wie viele Einheiten planen Sie ungefähr?</label>
+          <label for="lf-einheiten">Wie viele Einheiten planen Sie ungefähr? <span class="req" aria-hidden="true">*</span></label>
           <select id="lf-einheiten" name="einheitenanzahl" required>
             <option value="">– Bitte wählen –</option>
             {einheitenOptionen.map((o) => <option value={o}>{o}</option>)}
@@ -202,7 +210,7 @@ const suchstandOptionen = [
         </div>
 
         <div class="field">
-          <label for="lf-erwerb">Wie möchten Sie die Einheiten erwerben?</label>
+          <label for="lf-erwerb">Wie möchten Sie die Einheiten erwerben? <span class="req" aria-hidden="true">*</span></label>
           <select id="lf-erwerb" name="erwerbsmodell" required>
             <option value="">– Bitte wählen –</option>
             {erwerbOptionen.map((o) => <option value={o}>{o}</option>)}
@@ -211,8 +219,8 @@ const suchstandOptionen = [
         </div>
       </fieldset>
 
-      <!-- Schritt 4: Kontakt -->
-      <fieldset class="lf__step" data-step="4">
+      <!-- Schritt 5: Kontakt -->
+      <fieldset class="lf__step" data-step="5">
         <legend>Ihre Kontaktdaten</legend>
         <p class="lf__step-hint">Wir melden uns innerhalb von 24 Stunden persönlich bei Ihnen.</p>
 
@@ -220,25 +228,29 @@ const suchstandOptionen = [
 
         <div class="lf__row">
           <div class="field">
-            <label for="lf-name">Vollständiger Name</label>
-            <input type="text" id="lf-name" name="vollname" placeholder="Vor- und Nachname" autocomplete="name" required />
+            <label for="lf-name">Vollständiger Name <span class="req" aria-hidden="true">*</span></label>
+            <span class="field-purpose" id="lf-name-zweck">Damit wir wissen, mit wem wir sprechen.</span>
+            <input type="text" id="lf-name" name="vollname" placeholder="Vor- und Nachname" autocomplete="name" aria-describedby="lf-name-zweck" required />
             <span class="field-error">Bitte geben Sie Ihren Namen an.</span>
           </div>
           <div class="field">
             <label for="lf-firma">Unternehmen / Organisation <span class="optional">(optional)</span></label>
-            <input type="text" id="lf-firma" name="firma" placeholder="Unternehmen oder Organisation" autocomplete="organization" />
+            <span class="field-purpose" id="lf-firma-zweck">Hilft uns, Ihre Anfrage passend einzuordnen.</span>
+            <input type="text" id="lf-firma" name="firma" placeholder="Unternehmen oder Organisation" autocomplete="organization" aria-describedby="lf-firma-zweck" />
           </div>
         </div>
 
         <div class="lf__row">
           <div class="field">
-            <label for="lf-email">E-Mail-Adresse</label>
-            <input type="email" id="lf-email" name="email" placeholder="E-Mail-Adresse" autocomplete="email" required />
+            <label for="lf-email">E-Mail-Adresse <span class="req" aria-hidden="true">*</span></label>
+            <span class="field-purpose" id="lf-email-zweck">Damit wir Sie anschreiben und Ihnen Unterlagen schicken können.</span>
+            <input type="email" id="lf-email" name="email" placeholder="name@beispiel.de" autocomplete="email" aria-describedby="lf-email-zweck" required />
             <span class="field-error">Bitte geben Sie eine gültige E-Mail-Adresse an.</span>
           </div>
           <div class="field">
-            <label for="lf-telefon">Telefon</label>
-            <input type="tel" id="lf-telefon" name="telefon" placeholder="Telefonnummer" autocomplete="tel" required />
+            <label for="lf-telefon">Telefonnummer <span class="req" aria-hidden="true">*</span></label>
+            <span class="field-purpose" id="lf-telefon-zweck">Damit wir Sie bei Rückfragen anrufen und Ihr Projekt persönlich besprechen können.</span>
+            <input type="tel" id="lf-telefon" name="telefon" placeholder="z. B. 0209 123456" autocomplete="tel" aria-describedby="lf-telefon-zweck" required />
             <span class="field-error">Bitte geben Sie Ihre Telefonnummer an.</span>
           </div>
         </div>
@@ -342,7 +354,7 @@ const suchstandOptionen = [
   }
   .lf__progress-bar {
     height: 100%;
-    width: 25%;
+    width: 20%;
     background: var(--ink);
     border-radius: inherit;
     transition: width 0.35s ease;
@@ -420,8 +432,78 @@ const suchstandOptionen = [
     outline-offset: 2px;
   }
 
-  .lf__details {
-    margin-top: 1.8rem;
+  .req {
+    color: var(--red);
+    font-weight: 800;
+  }
+
+  .lf__required-note {
+    margin: -1.1rem 0 1.4rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .field-purpose {
+    display: block;
+    margin-top: -0.2rem;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+
+  .field-hint {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  /* Vorschlagsliste für Postleitzahl und Ort */
+  .lf-ac { position: relative; }
+  .lf-ac__list {
+    position: absolute;
+    z-index: 20;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    max-height: 17rem;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0.3rem;
+    list-style: none;
+    background: var(--paper);
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+  }
+  .lf-ac__list[hidden] { display: none; }
+  .lf-ac__list :global(.lf-ac__option) {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 0.97rem;
+  }
+  .lf-ac__list :global(.lf-ac__option strong) {
+    font-family: var(--font-head);
+    font-weight: 800;
+    min-width: 3.4rem;
+  }
+  .lf-ac__list :global(.lf-ac__option small) {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 0.8rem;
+    text-align: right;
+  }
+  .lf-ac__list :global(.lf-ac__option:hover),
+  .lf-ac__list :global(.lf-ac__option[aria-selected='true']) {
+    background: var(--stone);
+  }
+  .lf-ac__list :global(.lf-ac__option:focus-visible) {
+    outline: 2px solid var(--ink);
+    outline-offset: -2px;
   }
 
   .lf__row {
@@ -492,12 +574,13 @@ const suchstandOptionen = [
   // logik selbst ist unverändert — die Aufrufe hängen sich nur an die
   // bestehenden Zustandswechsel an.
   import { track, trackLead, trackOnce } from '../lib/analytics/tracker';
+  import { bindePlzAutocomplete } from '../lib/plz-autocomplete';
 
   /**
    * Schrittbezeichnungen für form_step_view. Reihenfolge entspricht
-   * data-step="1..4".
+   * data-step="1..5".
    */
-  const STEP_NAMES = ['flaeche', 'rolle', 'vorhaben', 'kontakt'];
+  const STEP_NAMES = ['flaeche', 'standort', 'rolle', 'vorhaben', 'kontakt'];
 
   /**
    * Feldnamen, die bei form_validation_error gemeldet werden dürfen. Das sind
@@ -527,9 +610,12 @@ const suchstandOptionen = [
   const backBtn = document.getElementById('lf-back') as HTMLButtonElement;
   const nextBtn = document.getElementById('lf-next') as HTMLButtonElement;
   const submitBtn = document.getElementById('lf-submit') as HTMLButtonElement;
-  const flaecheDetails = document.getElementById('lf-flaeche-details') as HTMLElement;
+  const flaecheLegend = document.getElementById('lf-flaeche-legend') as HTMLElement;
+  const flaecheHint = document.getElementById('lf-flaeche-hint') as HTMLElement;
   const ortLabel = document.getElementById('lf-ort-label') as HTMLElement;
+  const umgebungLabel = document.getElementById('lf-umgebung-label') as HTMLElement;
   const ortInput = document.getElementById('lf-ort') as HTMLInputElement;
+  const ortListe = document.getElementById('lf-ort-liste') as HTMLUListElement;
   const summary = document.getElementById('lf-summary') as HTMLElement;
   const successBox = document.getElementById('lf-success') as HTMLElement;
   const errorBox = document.getElementById('lf-error') as HTMLElement;
@@ -616,6 +702,7 @@ const suchstandOptionen = [
     const data = new FormData(form);
     const parts = [
       data.get('flaeche_vorhanden'),
+      data.get('flaeche_ort'),
       data.get('abnehmer_typ'),
       data.get('vorhaben'),
       data.get('einheitenanzahl'),
@@ -641,6 +728,7 @@ const suchstandOptionen = [
     nextBtn.hidden = n === TOTAL;
     submitBtn.hidden = n !== TOTAL;
     nextBtn.disabled = !stepValid(n);
+    if (n === 2) updateFlaecheDetails();
     if (n === TOTAL) renderSummary();
   }
 
@@ -651,31 +739,38 @@ const suchstandOptionen = [
   form.addEventListener('change', () => { formStarted = true; }, true);
 
   /**
-   * Zeigt die Flächen-Details passend zur Auswahl. Die Gruppen für „Ja" und
-   * „Nein" schalten ihre Felder per disabled, damit ausgeblendete Felder weder
-   * validiert noch mit abgeschickt werden.
+   * Passt Schritt 2 an die Antwort aus Schritt 1 an: Überschrift und Labels,
+   * dazu die Zusatzfragen für „Ja" bzw. „Nein". Die Gruppen schalten ihre
+   * Felder per disabled, damit ausgeblendete Felder weder validiert noch mit
+   * abgeschickt werden.
    */
   function updateFlaecheDetails() {
     const antwort = flaecheKurz();
-    flaecheDetails.hidden = antwort === '';
-    const felder = [...flaecheDetails.querySelectorAll('input, select')] as (
-      | HTMLInputElement
-      | HTMLSelectElement
-    )[];
-    felder.forEach((el) => {
-      const group = el.closest<HTMLElement>('[data-flaeche-if]');
-      el.disabled = antwort === '' || (!!group && group.dataset.flaecheIf !== antwort);
+    const ja = antwort === 'ja';
+    const fs = steps[1];
+
+    flaecheLegend.textContent = ja ? 'Wo steht Ihre Fläche?' : 'Wo soll Ihre Fläche entstehen?';
+    flaecheHint.textContent = ja
+      ? 'Damit wir Standort und Rahmenbedingungen von Anfang an einordnen können.'
+      : 'Auch ohne feste Fläche hilft uns die Richtung: So können wir Ihr Projekt realistisch einschätzen.';
+    ortLabel.textContent = ja ? 'Wo liegt die Fläche?' : 'Wo soll die Fläche ungefähr liegen?';
+    umgebungLabel.textContent = ja
+      ? 'In welcher Umgebung liegt die Fläche?'
+      : 'In welcher Umgebung soll die Fläche liegen?';
+
+    fs.querySelectorAll<HTMLElement>('[data-flaeche-if]').forEach((group) => {
+      const aktiv = group.dataset.flaecheIf === antwort;
+      group.hidden = !aktiv;
+      ([...group.querySelectorAll('select')] as HTMLSelectElement[]).forEach((el) => {
+        el.disabled = !aktiv;
+      });
     });
-    flaecheDetails.querySelectorAll<HTMLElement>('[data-flaeche-if]').forEach((g) => {
-      g.hidden = g.dataset.flaecheIf !== antwort;
-    });
-    flaecheDetails.querySelectorAll('.field.has-error').forEach((f) => f.classList.remove('has-error'));
-    ortLabel.textContent =
-      antwort === 'ja' ? 'Wo liegt die Fläche?' : 'Wo soll die Fläche ungefähr liegen?';
-    ortInput.placeholder = antwort === 'ja' ? 'PLZ und Ort' : 'PLZ, Ort oder Region';
+    fs.querySelectorAll('.field.has-error').forEach((f) => f.classList.remove('has-error'));
   }
 
-  // Schritt 1: Auswahl blendet die Flächen-Details ein, „Nein" blockiert nicht
+  bindePlzAutocomplete(ortInput, ortListe);
+
+  // Schritt 1: Die Auswahl steuert Schritt 2, „Nein" blockiert nicht
   form.querySelectorAll<HTMLInputElement>('input[name="flaeche_vorhanden"]').forEach((r) =>
     r.addEventListener('change', () => {
       updateFlaecheDetails();
@@ -707,10 +802,14 @@ const suchstandOptionen = [
     if (abgeschlossen === 1) {
       track('form_step_complete', { step_number: 1, flaeche_vorhanden: flaecheKurz() });
     } else if (abgeschlossen === 2) {
-      track('form_step_complete', { step_number: 2, rolle: value('abnehmer_typ') });
+      // Standort, Umgebung und die weiteren Flächenangaben gehen bewusst nicht
+      // als Event-Parameter raus, nur dass der Schritt abgeschlossen wurde.
+      track('form_step_complete', { step_number: 2 });
     } else if (abgeschlossen === 3) {
+      track('form_step_complete', { step_number: 3, rolle: value('abnehmer_typ') });
+    } else if (abgeschlossen === 4) {
       track('form_step_complete', {
-        step_number: 3,
+        step_number: 4,
         vorhaben: value('vorhaben'),
         einheiten_range: value('einheitenanzahl'),
         erwerbsmodell: value('erwerbsmodell'),
@@ -736,8 +835,8 @@ const suchstandOptionen = [
     }
 
     // Letzter Schritt gilt mit dem Absenden als abgeschlossen. Bewusst ohne
-    // Inhaltsdaten — Schritt 4 enthält ausschließlich Kontaktangaben.
-    track('form_step_complete', { step_number: 4 });
+    // Inhaltsdaten — Schritt 5 enthält ausschließlich Kontaktangaben.
+    track('form_step_complete', { step_number: TOTAL });
 
     errorBox.hidden = true;
     submitBtn.disabled = true;

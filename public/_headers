@@ -1,5 +1,10 @@
 # Cloudflare Pages — zusätzliche Response-Header
 
+# Postleitzahlen für die Ortssuche im Anfrageformular (selbst gehostet).
+/data/plz-de.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=86400
+
 # Das Sitemap-Stylesheet muss als XSL ausgeliefert werden, sonst wenden
 # Browser es nicht an und zeigen die Sitemap als rohes XML.
 /sitemap.xsl
