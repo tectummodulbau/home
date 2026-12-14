@@ -81,6 +81,18 @@ export const onRequestGet: PagesFunction<LeadEnv> = async ({ env, request }) => 
             </div>
 
             <div class="lead-group">
+              <h3>Fläche</h3>
+              <dl>
+                <div><dt>Vorhanden</dt><dd>${field(l.flaeche_vorhanden)}</dd></div>
+                <div><dt>Standort</dt><dd>${field(l.flaeche_ort)}</dd></div>
+                <div><dt>Umgebung</dt><dd>${field(l.flaeche_umgebung)}</dd></div>
+                <div><dt>Größe</dt><dd>${field(l.flaeche_groesse)}</dd></div>
+                <div><dt>Baurecht</dt><dd>${field(l.flaeche_baurecht)}</dd></div>
+                <div><dt>Flächensuche</dt><dd>${field(l.flaeche_suchstand)}</dd></div>
+              </dl>
+            </div>
+
+            <div class="lead-group">
               <h3>Vorhaben</h3>
               <dl>
                 <div><dt>Rolle</dt><dd>${field(l.abnehmer_typ)}</dd></div>

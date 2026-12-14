@@ -35,6 +35,37 @@ const erwerbOptionen = [
   'Leasing mit Rückkaufoption',
   'Beides offen – ich möchte beide Modelle besprechen',
 ];
+
+// Angaben zur Fläche (Schritt 1). Ort und Umgebung werden immer abgefragt,
+// egal ob die Fläche schon vorhanden ist oder nur angedacht.
+const umgebungOptionen = [
+  'Auf einem bestehenden Campingplatz oder Ferienpark',
+  'Am Ortsrand oder in Siedlungsnähe',
+  'Im Gewerbe- oder Industriegebiet',
+  'Ländlich im Außenbereich',
+  'Am Wasser, See oder an der Küste',
+  'Noch offen',
+];
+
+const groesseOptionen = [
+  'Bis 1.000 m²',
+  '1.000 bis 5.000 m²',
+  '5.000 bis 10.000 m²',
+  'Über 10.000 m²',
+  'Weiß ich noch nicht genau',
+];
+
+const baurechtOptionen = [
+  'Baurecht ist geklärt oder Genehmigung liegt vor',
+  'Bauvoranfrage oder Bauantrag läuft',
+  'Noch nicht geklärt',
+];
+
+const suchstandOptionen = [
+  'Eine Fläche ist in Aussicht oder in Verhandlung',
+  'Wir suchen aktiv nach einer Fläche',
+  'Wir stehen noch ganz am Anfang',
+];
 ---
 
 <section class="section section--stone lf-section" id="anfrage">
@@ -60,7 +91,7 @@ const erwerbOptionen = [
       <!-- Schritt 1: Fläche -->
       <fieldset class="lf__step is-active" data-step="1">
         <legend>Haben Sie bereits eine Fläche?</legend>
-        <p class="lf__step-hint">Tectum Modulbau liefert ausschließlich auf vorhandene Grundstücke und Flächen.</p>
+        <p class="lf__step-hint">Sie können auch ohne Fläche anfragen. Wir möchten nur wissen, wo Ihr Projekt entstehen soll.</p>
 
         <div class="lf__options" role="radiogroup" aria-label="Fläche oder Grundstück vorhanden?">
           <label class="lf__option">
@@ -79,15 +110,57 @@ const erwerbOptionen = [
           </label>
         </div>
 
-        <div class="lf__blocker" id="lf-blocker" hidden>
-          <h3>Aktuell keine Anfrage möglich.</h3>
-          <p>
-            Tectum Modulbau liefert ausschließlich auf bereits gesicherten Flächen. Sobald Ihr
-            Grundstück feststeht, freuen wir uns auf Ihre Anfrage.
-          </p>
-        </div>
-
         <p class="field-error lf__step-error" hidden data-error-for="1">Bitte treffen Sie eine Auswahl.</p>
+
+        <!-- Details zur Fläche: erscheinen nach der Auswahl. Felder in
+             ausgeblendeten Gruppen sind disabled und gehen nicht mit ab. -->
+        <div class="lf__details" id="lf-flaeche-details" hidden>
+          <div class="field">
+            <label for="lf-ort" id="lf-ort-label">Wo liegt die Fläche?</label>
+            <input type="text" id="lf-ort" name="flaeche_ort" placeholder="PLZ und Ort" autocomplete="off" maxlength="120" pattern=".*\S.*" disabled required />
+            <span class="field-error">Bitte nennen Sie den Standort der Fläche.</span>
+          </div>
+
+          <div class="field">
+            <label for="lf-umgebung">In welcher Umgebung liegt oder läge die Fläche?</label>
+            <select id="lf-umgebung" name="flaeche_umgebung" disabled required>
+              <option value="">– Bitte wählen –</option>
+              {umgebungOptionen.map((o) => <option value={o}>{o}</option>)}
+            </select>
+            <span class="field-error">Bitte wählen Sie die Umgebung aus.</span>
+          </div>
+
+          <div data-flaeche-if="ja" hidden>
+            <div class="field">
+              <label for="lf-groesse">Wie groß ist die Fläche ungefähr?</label>
+              <select id="lf-groesse" name="flaeche_groesse" disabled required>
+                <option value="">– Bitte wählen –</option>
+                {groesseOptionen.map((o) => <option value={o}>{o}</option>)}
+              </select>
+              <span class="field-error">Bitte wählen Sie eine Größe aus.</span>
+            </div>
+
+            <div class="field">
+              <label for="lf-baurecht">Wie ist der Stand beim Baurecht?</label>
+              <select id="lf-baurecht" name="flaeche_baurecht" disabled required>
+                <option value="">– Bitte wählen –</option>
+                {baurechtOptionen.map((o) => <option value={o}>{o}</option>)}
+              </select>
+              <span class="field-error">Bitte wählen Sie den Stand aus.</span>
+            </div>
+          </div>
+
+          <div data-flaeche-if="nein" hidden>
+            <div class="field">
+              <label for="lf-suchstand">Wie weit sind Sie bei der Flächensuche?</label>
+              <select id="lf-suchstand" name="flaeche_suchstand" disabled required>
+                <option value="">– Bitte wählen –</option>
+                {suchstandOptionen.map((o) => <option value={o}>{o}</option>)}
+              </select>
+              <span class="field-error">Bitte wählen Sie den Stand aus.</span>
+            </div>
+          </div>
+        </div>
       </fieldset>
 
       <!-- Schritt 2: Rolle -->
@@ -347,16 +420,9 @@ const erwerbOptionen = [
     outline-offset: 2px;
   }
 
-  .lf__blocker {
-    margin-top: 1.4rem;
-    border: 1.5px solid var(--line);
-    border-left: 4px solid var(--accent);
-    border-radius: var(--radius);
-    background: var(--sand);
-    padding: 1.3rem 1.5rem;
+  .lf__details {
+    margin-top: 1.8rem;
   }
-  .lf__blocker h3 { font-size: 1.05rem; margin-bottom: 0.35rem; }
-  .lf__blocker p { margin: 0; color: var(--ink-soft); font-size: 0.97rem; }
 
   .lf__row {
     display: grid;
@@ -440,6 +506,11 @@ const erwerbOptionen = [
    */
   const FIELD_LABELS: Record<string, string> = {
     flaeche_vorhanden: 'flaeche_vorhanden',
+    flaeche_ort: 'flaeche_ort',
+    flaeche_umgebung: 'flaeche_umgebung',
+    flaeche_groesse: 'flaeche_groesse',
+    flaeche_baurecht: 'flaeche_baurecht',
+    flaeche_suchstand: 'flaeche_suchstand',
     abnehmer_typ: 'abnehmer_typ',
     vorhaben: 'vorhaben',
     einheitenanzahl: 'einheitenanzahl',
@@ -456,7 +527,9 @@ const erwerbOptionen = [
   const backBtn = document.getElementById('lf-back') as HTMLButtonElement;
   const nextBtn = document.getElementById('lf-next') as HTMLButtonElement;
   const submitBtn = document.getElementById('lf-submit') as HTMLButtonElement;
-  const blocker = document.getElementById('lf-blocker') as HTMLElement;
+  const flaecheDetails = document.getElementById('lf-flaeche-details') as HTMLElement;
+  const ortLabel = document.getElementById('lf-ort-label') as HTMLElement;
+  const ortInput = document.getElementById('lf-ort') as HTMLInputElement;
   const summary = document.getElementById('lf-summary') as HTMLElement;
   const successBox = document.getElementById('lf-success') as HTMLElement;
   const errorBox = document.getElementById('lf-error') as HTMLElement;
@@ -522,7 +595,6 @@ const erwerbOptionen = [
     (form.querySelector('input[name="flaeche_vorhanden"]:checked') as HTMLInputElement | null)?.value ?? '';
 
   function stepValid(n: number): boolean {
-    if (n === 1) return flaecheValue() === 'Ja, Fläche ist vorhanden';
     const fs = steps[n - 1];
     return [...fs.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input[required], select[required]')]
       .every((el) => el.checkValidity());
@@ -549,9 +621,14 @@ const erwerbOptionen = [
       data.get('einheitenanzahl'),
       data.get('erwerbsmodell'),
     ].filter(Boolean) as string[];
-    summary.innerHTML = parts
-      .map((p) => `<span class="chip">${p.split('–')[0].trim()}</span>`)
-      .join('');
+    summary.replaceChildren(
+      ...parts.map((p) => {
+        const chip = document.createElement('span');
+        chip.className = 'chip';
+        chip.textContent = p.split('–')[0].trim();
+        return chip;
+      })
+    );
   }
 
   function show(n: number) {
@@ -573,10 +650,35 @@ const erwerbOptionen = [
   form.addEventListener('input', () => { formStarted = true; }, true);
   form.addEventListener('change', () => { formStarted = true; }, true);
 
-  // Schritt 1: Auswahl steuert Blocker + Weiter-Button
+  /**
+   * Zeigt die Flächen-Details passend zur Auswahl. Die Gruppen für „Ja" und
+   * „Nein" schalten ihre Felder per disabled, damit ausgeblendete Felder weder
+   * validiert noch mit abgeschickt werden.
+   */
+  function updateFlaecheDetails() {
+    const antwort = flaecheKurz();
+    flaecheDetails.hidden = antwort === '';
+    const felder = [...flaecheDetails.querySelectorAll('input, select')] as (
+      | HTMLInputElement
+      | HTMLSelectElement
+    )[];
+    felder.forEach((el) => {
+      const group = el.closest<HTMLElement>('[data-flaeche-if]');
+      el.disabled = antwort === '' || (!!group && group.dataset.flaecheIf !== antwort);
+    });
+    flaecheDetails.querySelectorAll<HTMLElement>('[data-flaeche-if]').forEach((g) => {
+      g.hidden = g.dataset.flaecheIf !== antwort;
+    });
+    flaecheDetails.querySelectorAll('.field.has-error').forEach((f) => f.classList.remove('has-error'));
+    ortLabel.textContent =
+      antwort === 'ja' ? 'Wo liegt die Fläche?' : 'Wo soll die Fläche ungefähr liegen?';
+    ortInput.placeholder = antwort === 'ja' ? 'PLZ und Ort' : 'PLZ, Ort oder Region';
+  }
+
+  // Schritt 1: Auswahl blendet die Flächen-Details ein, „Nein" blockiert nicht
   form.querySelectorAll<HTMLInputElement>('input[name="flaeche_vorhanden"]').forEach((r) =>
     r.addEventListener('change', () => {
-      blocker.hidden = flaecheValue() !== 'Nein, noch keine Fläche vorhanden';
+      updateFlaecheDetails();
       const err = form.querySelector<HTMLElement>('[data-error-for="1"]');
       if (err) err.hidden = true;
       nextBtn.disabled = !stepValid(1);
