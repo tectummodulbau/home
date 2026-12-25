@@ -7,7 +7,6 @@
  *   SUPABASE_URL              — z. B. https://xxxxx.supabase.co
  *   SUPABASE_SERVICE_ROLE_KEY — Service-Role-Key (geheim, nur serverseitig!)
  *   RESEND_API_KEY — API-Key von Resend (nur serverseitig, nie im Client-Bundle)
- *   LEAD_TO_EMAIL  — Empfängeradresse (produktiv: info@tectum-modulbau.de)
  *   LEAD_FROM_EMAIL — Verifizierte Absenderadresse (z. B. anfrage@tectum-modulbau.de)
  *
  * Ohne konfigurierten API-Key antwortet der Endpoint mit 200 und loggt den
@@ -21,11 +20,13 @@
  * (offener Punkt — siehe Zusammenfassung).
  */
 
+// Alle Anfragen gehen fest an diese Adresse, unabhängig von Cloudflare Variablen.
+const LEAD_EMPFAENGER = 'info@tectum-modulbau.de';
+
 interface Env {
   SUPABASE_URL?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
   RESEND_API_KEY?: string;
-  LEAD_TO_EMAIL?: string;
   LEAD_FROM_EMAIL?: string;
 }
 
@@ -262,7 +263,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     },
     body: JSON.stringify({
       from: env.LEAD_FROM_EMAIL ?? 'anfrage@tectum-modulbau.de',
-      to: [env.LEAD_TO_EMAIL ?? 'stankovic@ecobau-tectum.de'],
+      to: [LEAD_EMPFAENGER],
       reply_to: email,
       subject: `Neue Projektanfrage: ${vollname}${firma ? ` (${firma})` : ''}`,
       text,

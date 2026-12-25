@@ -53,8 +53,10 @@ verifizieren):
 | Variable | Beispiel |
 | --- | --- |
 | `RESEND_API_KEY` | `re_…` |
-| `LEAD_TO_EMAIL` | `stankovic@ecobau-tectum.de` |
 | `LEAD_FROM_EMAIL` | `anfrage@tectum-modulbau.de` |
+
+Empfänger aller Anfragen ist fest `info@tectum-modulbau.de` (Konstante
+`LEAD_EMPFAENGER` in `functions/api/lead.ts`).
 
 Ohne `RESEND_API_KEY` antwortet der Endpoint mit Erfolg und loggt die Anfrage
 nur (praktisch für Previews). Alternativ lässt sich in `functions/api/lead.ts`
