@@ -56,7 +56,7 @@ const COMPANY = {
   country: 'DE',
   phone: '+4920393565788',
   mobile: '+4915256243044',
-  email: 'stankovic@ecobau-tectum.de',
+  email: 'info@tectum-modulbau.de',
   vatId: 'DE815350234',
 } as const;
 
